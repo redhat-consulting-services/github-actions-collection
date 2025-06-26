@@ -1,0 +1,36 @@
+name: Ansible Code Validation
+
+on:
+  workflow_call:
+
+jobs:
+  validate-ansible:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Ansible and dependencies
+        run: |
+          pip install ansible ansible-lint
+
+      - name: Run Ansible Lint
+        run: |
+          ansible-lint .
+
+      - name: Run Ansible Syntax Check
+        run: |
+          find . -name "*.yml" -o -name "*.yaml" | while read -r playbook; do
+            if head -n 1 "$playbook" | grep -q '^- name:'; then
+              echo "Checking syntax for: $playbook"
+              ansible-playbook "$playbook" --syntax-check
+            else
+              echo "Skipping non-playbook YAML file: $playbook"
+            fi
+          done
