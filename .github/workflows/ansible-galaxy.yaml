@@ -18,15 +18,15 @@ on:
         required: false
         default: "false"
         type: boolean
-      galaxy_token:
-        description: "Token for Ansible Galaxy"
-        required: true
-        type: string
       version:
         description: "Version of the collection. The galaxy.yml will be updated with this version. A commit is not created."
         required: true
         default: "0.1.0"
         type: string
+    secrets:
+      galaxy_token:
+        description: "Token for Ansible Galaxy"
+        required: true
 
 jobs:
   build-ansible-collection:
@@ -73,6 +73,6 @@ jobs:
           NAMESPACE: ${{ steps.galaxy-metadata.outputs.namespace }}
           NAME: ${{ steps.galaxy-metadata.outputs.name }}
           VERSION: ${{ steps.galaxy-metadata.outputs.version }}
-          ANSIBLE_GALAXY_TOKEN: ${{ secrets.ANSIBLE_GALAXY_TOKEN }}
+          ANSIBLE_GALAXY_TOKEN: ${{ secrets.galaxy_token }}
         run: |
           ansible-galaxy collection publish ${{ inputs.output_path }}/${{ env.NAMESPACE }}-${{ env.NAME }}-${{ env.VERSION }}.tar.gz --token="$ANSIBLE_GALAXY_TOKEN"
