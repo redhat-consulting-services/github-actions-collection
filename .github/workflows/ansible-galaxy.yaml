@@ -16,7 +16,7 @@ on:
       push:
         description: "Push the collection to Galaxy"
         required: false
-        default: "false"
+        default: false
         type: boolean
       version:
         description: "Version of the collection. The galaxy.yml will be updated with this version. A commit is not created."
