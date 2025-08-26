@@ -48,7 +48,7 @@ jobs:
 
       - name: Set Ansible galaxy.yml version field
         run: |
-          yq -i '.version = "${{ inputs.version }}"' ${{ inputs.path }}/galaxy.yml
+          yq -yi '.version = "${{ inputs.version }}"' ${{ inputs.path }}/galaxy.yml
 
       - name: Install Ansible and dependencies
         run: |
