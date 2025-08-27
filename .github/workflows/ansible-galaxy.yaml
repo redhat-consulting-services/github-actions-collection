@@ -67,6 +67,14 @@ jobs:
           echo "name=$(yq '.name' $ANSIBLE_GALAXY_FILE)"
           echo "version=$(yq '.version' $ANSIBLE_GALAXY_FILE)"
 
+      - name: Upload Ansible Collection to GitHub actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ansible-collection
+          path: ${{ inputs.output_path }}/
+          retention-days: 1
+          overwrite: true
+
       - name: Publish Ansible Collection
         if: ${{ inputs.push }}
         env:
