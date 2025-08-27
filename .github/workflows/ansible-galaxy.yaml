@@ -8,11 +8,6 @@ on:
         required: true
         default: "."
         type: string
-      output_path:
-        description: "Path to output the collection tarball"
-        required: false
-        default: "./"
-        type: string
       push:
         description: "Push the collection to Galaxy"
         required: false
@@ -56,7 +51,7 @@ jobs:
 
       - name: Run Ansible collection build
         run: |
-          ansible-galaxy collection build ${{ inputs.path }} --output-path ${{ inputs.output_path }}
+          ansible-galaxy collection build ${{ inputs.path }} --output-path ./collection_build/
 
       - name: Get collection metadata from galaxy.yml file
         id: galaxy-metadata
@@ -71,8 +66,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ansible-collection
-          path: |
-            *.tar.gz
+          path: ./collection_build/
           retention-days: 1
           overwrite: true
 
@@ -84,4 +78,4 @@ jobs:
           VERSION: ${{ steps.galaxy-metadata.outputs.version }}
           ANSIBLE_GALAXY_TOKEN: ${{ secrets.galaxy_token }}
         run: |
-          ansible-galaxy collection publish ${{ inputs.output_path }}/${{ env.NAMESPACE }}-${{ env.NAME }}-${{ env.VERSION }}.tar.gz --token="$ANSIBLE_GALAXY_TOKEN"
+          ansible-galaxy collection publish ./collection_build/${{ env.NAMESPACE }}-${{ env.NAME }}-${{ env.VERSION }}.tar.gz --token="$ANSIBLE_GALAXY_TOKEN"
