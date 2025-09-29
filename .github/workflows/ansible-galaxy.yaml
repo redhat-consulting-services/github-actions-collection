@@ -63,6 +63,7 @@ jobs:
           echo "version=$(yq '.version' $ANSIBLE_GALAXY_FILE)"
 
       - name: Upload Ansible Collection to GitHub actions artifact
+        if: ${{ inputs.push == 'false' }}
         uses: actions/upload-artifact@v4
         with:
           name: ansible-collection
