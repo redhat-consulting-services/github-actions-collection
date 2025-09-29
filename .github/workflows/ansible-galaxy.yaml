@@ -71,7 +71,7 @@ jobs:
           overwrite: true
 
       - name: Publish Ansible Collection
-        if: ${{ inputs.push }}
+        if: ${{ inputs.push == 'true' }}
         env:
           NAMESPACE: ${{ steps.galaxy-metadata.outputs.namespace }}
           NAME: ${{ steps.galaxy-metadata.outputs.name }}
