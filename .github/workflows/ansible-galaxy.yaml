@@ -63,7 +63,7 @@ jobs:
           echo "version=$(yq '.version' $ANSIBLE_GALAXY_FILE)"
 
       - name: Upload Ansible Collection to GitHub actions artifact
-        if: ${{ inputs.push == 'false' }}
+        if: ${{ !inputs.push }}
         uses: actions/upload-artifact@v4
         with:
           name: ansible-collection
@@ -72,7 +72,7 @@ jobs:
           overwrite: true
 
       - name: Publish Ansible Collection
-        if: ${{ inputs.push == 'true' }}
+        if: ${{ inputs.push }}
         env:
           NAMESPACE: ${{ steps.galaxy-metadata.outputs.namespace }}
           NAME: ${{ steps.galaxy-metadata.outputs.name }}
