@@ -58,9 +58,9 @@ jobs:
         env:
           ANSIBLE_GALAXY_FILE: galaxy.yml
         run: |
-          echo "namespace=$(yq '.namespace' $ANSIBLE_GALAXY_FILE)" >> $GITHUB_OUTPUT
-          echo "name=$(yq '.name' $ANSIBLE_GALAXY_FILE)" >> $GITHUB_OUTPUT
-          echo "version=$(yq '.version' $ANSIBLE_GALAXY_FILE)" >> $GITHUB_OUTPUT
+          echo "namespace=$(yq -r '.namespace' $ANSIBLE_GALAXY_FILE)" >> $GITHUB_OUTPUT
+          echo "name=$(yq -r '.name' $ANSIBLE_GALAXY_FILE)" >> $GITHUB_OUTPUT
+          echo "version=$(yq -r '.version' $ANSIBLE_GALAXY_FILE)" >> $GITHUB_OUTPUT
 
       - name: Upload Ansible Collection to GitHub actions artifact
         if: ${{ !inputs.push }}
