@@ -2,11 +2,23 @@ name: Ansible Code Validation
 
 on:
   workflow_call:
+    inputs:
+      collections:
+        description: 'List of Ansible collections to install (before linting) (space-separated)'
+        required: false
+        default: ''
+        type: string
+      exclude-paths:
+        description: 'Paths to exclude from linting (space-separated)'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   validate-ansible:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -20,17 +32,33 @@ jobs:
         run: |
           pip install ansible ansible-lint
 
+      - name: Install Ansible Collections
+        if: inputs.collections != ''
+        run: |
+          for collection in ${{ inputs.collections }}; do
+              ansible-galaxy collection install "$collection"
+          done
+
       - name: Run Ansible Lint
         run: |
           ansible-lint .
 
       - name: Run Ansible Syntax Check
         run: |
-          find . -name "*.yml" -o -name "*.yaml" | while read -r playbook; do
-            if head -n 1 "$playbook" | grep -q '^- name:'; then
+          EXCLUDES="${{ inputs.exclude-paths }}"
+          echo "Excluding: ${EXCLUDES:-<none>}"
+
+          # Build find exclude arguments
+          FIND_CMD=(find .)
+          for path in $EXCLUDES; do
+              FIND_CMD+=(-path "./$path" -prune -o)
+          done
+          FIND_CMD+=( -type f \( -name "*.yml" -o -name "*.yaml" \) -print )
+
+          echo "Running syntax check on playbooks..."
+          "${FIND_CMD[@]}" | while read -r playbook; do
+          if head -n 1 "$playbook" | grep -q '^- name:'; then
               echo "Checking syntax for: $playbook"
               ansible-playbook "$playbook" --syntax-check
-            else
-              echo "Skipping non-playbook YAML file: $playbook"
-            fi
+          fi
           done
