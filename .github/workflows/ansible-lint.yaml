@@ -48,17 +48,22 @@ jobs:
           EXCLUDES="${{ inputs.exclude-paths }}"
           echo "Excluding: ${EXCLUDES:-<none>}"
 
-          # Build find exclude arguments
           FIND_CMD=(find .)
-          for path in $EXCLUDES; do
+          while read -r path; do
               FIND_CMD+=(-path "./$path" -prune -o)
-          done
-          FIND_CMD+=( -type f \( -name "*.yml" -o -name "*.yaml" \) -print )
+          done <<< "$EXCLUDES"
 
-          echo "Running syntax check on playbooks..."
+          FIND_CMD+=(
+              -type f
+              \( -name "*.yml" -o -name "*.yaml" \)
+              -print
+          )
+
+          echo "Constructed find command: ${FIND_CMD[*]}"
+          echo "Running syntax check on Ansible playbooks..."
           "${FIND_CMD[@]}" | while read -r playbook; do
-          if head -n 1 "$playbook" | grep -q '^- name:'; then
-              echo "Checking syntax for: $playbook"
-              ansible-playbook "$playbook" --syntax-check
-          fi
+              if head -n 1 "$playbook" | grep -q '^- name:'; then
+                  echo "Syntax checking playbook: $playbook"
+                  ansible-playbook "$playbook" --syntax-check
+              fi
           done
